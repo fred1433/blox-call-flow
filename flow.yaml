@@ -1,0 +1,146 @@
+# Call flow for an incoming line, shown as Blox's own line.
+# One file drives both the web demo and the TwiML handler (src/server.js).
+# Team names follow the four capabilities published on blox.bh.
+# Everything below marked "sample" (hours, SIP targets) is an example, not real data.
+
+version: 1
+name: Blox incoming line (sample)
+timezone: Asia/Bahrain
+
+hours:            # sample office hours, Bahrain time
+  label: sample
+  days: [sun, mon, tue, wed, thu]
+  open: "08:00"
+  close: "17:00"
+
+defaults:
+  gather_timeout_seconds: 6     # silence after the prompt before a retry
+  max_attempts: 3               # invalid key or silence, then the menu's fallback
+  dial_timeout_seconds: 20      # ring time before "no-answer"
+  record_max_seconds: 120
+  unconfigured: take_message    # where a transfer with no target goes
+
+# Placeholder recordings, replaceable by your own: same file name, same folder.
+messages:
+  greeting:          { file: greeting.mp3,          text: "Thank you for calling Blox." }
+  menu:              { file: menu.mp3,              text: "For enterprise application development, including Oracle APEX, press 1. For enterprise blockchain, press 2. For enterprise AI and computer vision, press 3. For enterprise video, press 4. To speak with reception, press 0. To hear these options again, press star." }
+  invalid:           { file: invalid.mp3,           text: "Sorry, that key is not on the menu." }
+  no_input:          { file: no_input.mp3,          text: "Sorry, we did not hear a selection." }
+  to_reception:      { file: to_reception.mp3,      text: "Let me pass you to reception." }
+  connect_apps:      { file: connect_apps.mp3,      text: "Connecting you to the enterprise application development team." }
+  connect_chain:     { file: connect_chain.mp3,     text: "Connecting you to the enterprise blockchain team." }
+  connect_ai:        { file: connect_ai.mp3,        text: "Connecting you to the enterprise AI and computer vision team." }
+  connect_video:     { file: connect_video.mp3,     text: "Connecting you to the enterprise video team." }
+  connect_reception: { file: connect_reception.mp3, text: "Connecting you to reception." }
+  team_unavailable:  { file: team_unavailable.mp3,  text: "No one is free to take your call right now. To leave a message, press 1. To choose another team, press 2. To try reception, press 0." }
+  not_configured:    { file: not_configured.mp3,    text: "That line is not set up yet." }
+  closed:            { file: closed.mp3,            text: "Our office is closed right now. Our hours are Sunday to Thursday, eight in the morning to five in the afternoon, Bahrain time." }
+  leave_message:     { file: leave_message.mp3,     text: "Please leave your name, your number and a short message after the tone, then press the hash key." }
+  message_thanks:    { file: message_thanks.mp3,    text: "Thank you for your message. Goodbye." }
+  no_message:        { file: no_message.mp3,        text: "We did not receive a message. Goodbye." }
+
+start: greeting
+
+nodes:
+  greeting:
+    label: Greeting
+    say: [greeting]
+    next: hours_check
+
+  hours_check:
+    label: Hours check
+    hours: { open: main_menu, closed: after_hours }
+
+  main_menu:
+    label: Menu
+    menu:
+      prompt: [menu]
+      options:
+        "1": apps
+        "2": chain
+        "3": ai_vision
+        "4": video
+        "0": reception
+        "*": main_menu
+      invalid: [invalid]
+      no_input: [no_input]
+      exhausted: { say: [to_reception], next: reception }
+
+  apps:
+    label: Enterprise application development
+    short: Enterprise apps
+    transfer:
+      announce: [connect_apps]
+      target: "sip:apps-team@pbx.example.invalid"        # sample
+      on: { completed: connected, busy: team_unavailable, no-answer: team_unavailable, failed: team_unavailable }
+
+  chain:
+    label: Enterprise blockchain
+    short: Blockchain
+    transfer:
+      announce: [connect_chain]
+      target: "sip:blockchain-team@pbx.example.invalid"  # sample
+      on: { completed: connected, busy: team_unavailable, no-answer: team_unavailable, failed: team_unavailable }
+
+  ai_vision:
+    label: Enterprise AI & computer vision
+    short: AI & vision
+    transfer:
+      announce: [connect_ai]
+      target: "sip:ai-team@pbx.example.invalid"          # sample
+      on: { completed: connected, busy: team_unavailable, no-answer: team_unavailable, failed: team_unavailable }
+
+  video:
+    label: Enterprise video
+    short: Video
+    transfer:
+      announce: [connect_video]
+      target: "sip:video-team@pbx.example.invalid"       # sample
+      on: { completed: connected, busy: team_unavailable, no-answer: team_unavailable, failed: team_unavailable }
+
+  reception:
+    label: Reception
+    short: Reception
+    transfer:
+      announce: [connect_reception]
+      target: "sip:reception@pbx.example.invalid"        # sample
+      on: { completed: connected, busy: take_message, no-answer: take_message, failed: take_message }
+
+  team_unavailable:
+    label: Team unavailable
+    menu:
+      prompt: [team_unavailable]
+      options:
+        "1": take_message
+        "2": main_menu
+        "0": reception
+      invalid: [invalid]
+      no_input: [no_input]
+      exhausted: { next: take_message }
+
+  after_hours:
+    label: Closed
+    say: [closed]
+    next: take_message
+
+  take_message:
+    label: Message
+    record:
+      prompt: [leave_message]
+      finish_on_key: "#"
+      recorded: message_left
+      empty: no_message
+
+  connected:
+    label: Connected
+    end: connected
+
+  message_left:
+    label: Message left
+    say: [message_thanks]
+    end: message
+
+  no_message:
+    label: No message
+    say: [no_message]
+    end: no_message

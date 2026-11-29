@@ -1,0 +1,268 @@
+{
+ "ran": "2026-11-29T13:08:40.172Z",
+ "node": "v26.8.2",
+ "total": 56,
+ "passed": 56,
+ "failed": 0,
+ "groups": [
+  {
+   "name": "Hours and the clock",
+   "tests": [
+    {
+     "name": "Sunday 10:00 Bahrain time: the greeting plays, then the menu waits for a key",
+     "ok": true
+    },
+    {
+     "name": "Friday 10:00: the closed message plays, then the message step",
+     "ok": true
+    },
+    {
+     "name": "Saturday noon is closed",
+     "ok": true
+    },
+    {
+     "name": "Sunday 07:59 is closed and 08:00 is open",
+     "ok": true
+    },
+    {
+     "name": "Thursday 16:59 is open and 17:00 is closed",
+     "ok": true
+    },
+    {
+     "name": "Saturday 21:30 UTC is Sunday 00:30 in Bahrain: closed",
+     "ok": true
+    },
+    {
+     "name": "Sunday 05:30 UTC is 08:30 in Bahrain: open",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "Menu and retries",
+   "tests": [
+    {
+     "name": "Keys 1 to 4 and 0 reach the five sample lines",
+     "ok": true
+    },
+    {
+     "name": "Star repeats the menu and resets the tries",
+     "ok": true
+    },
+    {
+     "name": "An invalid key says so and asks again (try 2 of 3)",
+     "ok": true
+    },
+    {
+     "name": "Silence says so and asks again (try 2 of 3)",
+     "ok": true
+    },
+    {
+     "name": "A third failed try passes the caller to reception",
+     "ok": true
+    },
+    {
+     "name": "Silence and invalid keys count together",
+     "ok": true
+    },
+    {
+     "name": "A double key such as \"12\" uses only the first key",
+     "ok": true
+    },
+    {
+     "name": "An empty key press counts as silence",
+     "ok": true
+    },
+    {
+     "name": "An unknown step in a webhook restarts the call cleanly",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "Transfers",
+   "tests": [
+    {
+     "name": "An answered transfer ends the call as connected",
+     "ok": true
+    },
+    {
+     "name": "Busy, no answer and failed all lead to the team-unavailable menu",
+     "ok": true
+    },
+    {
+     "name": "An unknown transfer result is handled as failed",
+     "ok": true
+    },
+    {
+     "name": "A caller hanging up during the transfer ends the call",
+     "ok": true
+    },
+    {
+     "name": "Team unavailable: 1 leaves a message, 2 returns to the menu, 0 tries reception",
+     "ok": true
+    },
+    {
+     "name": "Reception not answering leads to the message step",
+     "ok": true
+    },
+    {
+     "name": "Three silences at team-unavailable lead to the message step",
+     "ok": true
+    },
+    {
+     "name": "A line with no target does not dial: it says so and takes a message",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "Messages",
+   "tests": [
+    {
+     "name": "A recorded message ends with thanks",
+     "ok": true
+    },
+    {
+     "name": "No message ends politely",
+     "ok": true
+    },
+    {
+     "name": "The message wording never claims the message was sent on",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "Flow file",
+   "tests": [
+    {
+     "name": "The shipped flow has no problems",
+     "ok": true
+    },
+    {
+     "name": "A route to a missing step is reported",
+     "ok": true
+    },
+    {
+     "name": "A missing message is reported",
+     "ok": true
+    },
+    {
+     "name": "Opening after closing is reported",
+     "ok": true
+    },
+    {
+     "name": "An unknown time zone is reported",
+     "ok": true
+    },
+    {
+     "name": "A transfer missing a result route is reported",
+     "ok": true
+    },
+    {
+     "name": "A loop with no caller step is stopped",
+     "ok": true
+    },
+    {
+     "name": "Every transfer target is a placeholder, never a phone number",
+     "ok": true
+    },
+    {
+     "name": "Every recording named in the flow exists as a file",
+     "ok": true
+    },
+    {
+     "name": "The page runs the same engine, runtime and flow file",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "Page behaviour",
+   "tests": [
+    {
+     "name": "Clicking Call twice starts one call",
+     "ok": true
+    },
+    {
+     "name": "Two quick keys during the menu are taken as one",
+     "ok": true
+    },
+    {
+     "name": "A key during the menu prompt cuts the recording short",
+     "ok": true
+    },
+    {
+     "name": "Silence: after the 6-second wait the menu asks again",
+     "ok": true
+    },
+    {
+     "name": "Team unavailable: the call ends with a message once # is pressed",
+     "ok": true
+    },
+    {
+     "name": "After hours the call never reaches a transfer",
+     "ok": true
+    },
+    {
+     "name": "Hanging up stops the timers and ignores later keys",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "TwiML handler",
+   "tests": [
+    {
+     "name": "POST /voice on Sunday 10:00 plays the greeting and waits for one key",
+     "ok": true
+    },
+    {
+     "name": "Key 2 dials the blockchain sample line over SIP",
+     "ok": true
+    },
+    {
+     "name": "Silence after the menu (the Gather falls through) asks again with try 2",
+     "ok": true
+    },
+    {
+     "name": "An answered transfer hangs up when the call ends",
+     "ok": true
+    },
+    {
+     "name": "Busy, no-answer and failed transfers offer a message, another team or reception",
+     "ok": true
+    },
+    {
+     "name": "Friday 10:00: closed message, then a recording step that ends on #",
+     "ok": true
+    },
+    {
+     "name": "A recording with audio ends with thanks; an empty one says no message arrived",
+     "ok": true
+    },
+    {
+     "name": "A missing recording is spoken with <Say> so the call still works",
+     "ok": true
+    },
+    {
+     "name": "A public base URL makes every link absolute",
+     "ok": true
+    },
+    {
+     "name": "No response along any path dials a phone number, and every & is escaped",
+     "ok": true
+    },
+    {
+     "name": "Unknown paths get 404 and other methods get 405",
+     "ok": true
+    },
+    {
+     "name": "The local server answers a webhook and serves the recordings",
+     "ok": true
+    }
+   ]
+  }
+ ]
+}

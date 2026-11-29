@@ -1,0 +1,17 @@
+{
+  "name": "blox-call-flow",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Incoming-call flow: one YAML file, one engine, a TwiML handler and a browser demo.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node src/server.js",
+    "build": "node tools/build-site.mjs"
+  },
+  "dependencies": {
+    "js-yaml": "4.1.0"
+  }
+}
