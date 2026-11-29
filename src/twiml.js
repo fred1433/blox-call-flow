@@ -4,12 +4,12 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 
 export function stepUrl(base, node, attempt, ev) {
   const q = new URLSearchParams({ node, attempt: String(attempt), ev });
-  return `${base}/voice/step?${q}`;
+  return `${String(base || '').replace(/\/+$/, '')}/voice/step?${q}`;
 }
 
 function play(flow, key, opts) {
   const msg = flow.messages[key];
-  if (opts.audioExists(msg.file)) return `<Play>${esc(`${opts.audioBase}/${msg.file}`)}</Play>`;
+  if (opts.audioExists?.(msg.file)) return `<Play>${esc(`${opts.audioBase.replace(/\/+$/, '')}/${msg.file}`)}</Play>`;
   return `<Say>${esc(msg.text)}</Say>`; // recording missing: the line still speaks
 }
 
@@ -21,21 +21,23 @@ function dialTarget(target) {
 
 /**
  * opts: { baseUrl: '' or 'https://host', audioBase: '/audio', audioExists(file) -> bool }
+ * Without audioExists every message is spoken with <Say>.
  */
 export function renderTwiml(flow, turn, opts) {
   const out = turn.plays.map((k) => play(flow, k, opts));
   const w = turn.wait;
   const url = (ev, attempt = w.attempt || 1) => esc(stepUrl(opts.baseUrl, w.node, attempt, ev));
   if (w.type === 'gather') {
-    out.push(`<Gather input="dtmf" numDigits="${w.numDigits}" timeout="${w.timeout}" action="${url('digit')}" method="POST">`
+    // finishOnKey="" makes # an ordinary key, as on the page (Twilio would otherwise treat it as "done").
+    out.push(`<Gather input="dtmf" numDigits="${w.numDigits}" finishOnKey="" timeout="${w.timeout}" action="${url('digit')}" method="POST">`
       + w.prompt.map((k) => play(flow, k, opts)).join('') + '</Gather>');
     // A Gather that ends with no key falls through to the next verb: send that to the engine as silence.
     out.push(`<Redirect method="POST">${url('timeout')}</Redirect>`);
   } else if (w.type === 'dial') {
     out.push(`<Dial timeout="${w.timeout}" action="${url('dial')}" method="POST">${dialTarget(w.target)}</Dial>`);
   } else if (w.type === 'record') {
+    // Twilio always requests the action URL after <Record>, so nothing follows it here.
     out.push(`<Record action="${url('record')}" method="POST" maxLength="${w.maxSeconds}" finishOnKey="${esc(w.finishOnKey)}" playBeep="true" timeout="5"/>`);
-    out.push(`<Redirect method="POST">${url('empty')}</Redirect>`);
   } else {
     out.push('<Hangup/>');
   }

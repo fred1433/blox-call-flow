@@ -1,6 +1,6 @@
-# Call flow for an incoming line, shown as Blox's own line.
-# One file drives both the web demo and the TwiML handler (src/server.js).
-# Team names follow the four capabilities published on blox.bh.
+# Call flow for an incoming line, with Blox as the example.
+# The call logic for the web demo and the TwiML handler (src/server.js) comes from this file.
+# The destinations are examples based on the four activities published on blox.bh.
 # Everything below marked "sample" (hours, SIP targets) is an example, not real data.
 
 version: 1
@@ -26,7 +26,6 @@ messages:
   menu:              { file: menu.mp3,              text: "For enterprise application development, including Oracle APEX, press 1. For enterprise blockchain, press 2. For enterprise AI and computer vision, press 3. For enterprise video, press 4. To speak with reception, press 0. To hear these options again, press star." }
   invalid:           { file: invalid.mp3,           text: "Sorry, that key is not on the menu." }
   no_input:          { file: no_input.mp3,          text: "Sorry, we did not hear a selection." }
-  to_reception:      { file: to_reception.mp3,      text: "Let me pass you to reception." }
   connect_apps:      { file: connect_apps.mp3,      text: "Connecting you to the enterprise application development team." }
   connect_chain:     { file: connect_chain.mp3,     text: "Connecting you to the enterprise blockchain team." }
   connect_ai:        { file: connect_ai.mp3,        text: "Connecting you to the enterprise AI and computer vision team." }
@@ -64,7 +63,7 @@ nodes:
         "*": main_menu
       invalid: [invalid]
       no_input: [no_input]
-      exhausted: { say: [to_reception], next: reception }
+      exhausted: { next: reception }       # reception announces itself
 
   apps:
     label: Enterprise application development

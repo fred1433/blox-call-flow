@@ -39,12 +39,18 @@ export class CallSession {
     const stale = () => id !== this.turnId || this.state !== 'live';
     this.wait = null;
     this.accepting = false;
-    for (const entry of turn.trail) this.emit({ type: 'trail', entry });
-    for (const key of turn.plays) {
+    // Each step is shown when its recording starts (entry.at), not when the turn is computed.
+    let shown = 0;
+    const showUpTo = (index) => {
+      while (shown < turn.trail.length && (turn.trail[shown].at ?? 0) <= index) this.emit({ type: 'trail', entry: turn.trail[shown++] });
+    };
+    for (const [i, key] of turn.plays.entries()) {
+      showUpTo(i);
       this.emit({ type: 'play', key, text: this.flow.messages[key].text });
       await this.player.play(key);
       if (stale()) return;
     }
+    showUpTo(Infinity);
     const w = turn.wait;
     this.wait = w;
     this.emit({ type: 'wait', wait: w });
@@ -109,5 +115,32 @@ export class CallSession {
     this.player.stop();
     this.emit({ type: 'end', outcome: 'hung_up', label: 'You hung up' });
     return true;
+  }
+}
+
+/**
+ * The situation picker on the page: decides what a click does before anything on screen changes.
+ * The same situation clicked again within guardMs is a double click and is ignored; any other
+ * click hangs up the running call and calls again with the situation clicked.
+ * create(line) must return a new CallSession for that situation.
+ */
+export class CallControl {
+  constructor({ create, clock = () => Date.now(), guardMs = 800 }) {
+    Object.assign(this, { create, clock, guardMs });
+    this.line = null;
+    this.session = null;
+    this.startedAt = 0;
+  }
+
+  /** Returns 'ignored', 'started' or 'restarted'. */
+  choose(line) {
+    const live = !!this.session && this.session.state === 'live';
+    if (live && line.id === this.line?.id && this.clock() - this.startedAt < this.guardMs) return 'ignored';
+    if (live) this.session.hangup();
+    this.line = line;
+    this.startedAt = this.clock();
+    this.session = this.create(line);
+    this.session.start();
+    return live ? 'restarted' : 'started';
   }
 }

@@ -23,10 +23,15 @@ export function makeServer({ flow = loadFlow(), baseUrl = process.env.PUBLIC_BAS
     let body = '';
     req.on('data', (c) => { body += c; if (body.length > 65536) req.destroy(); });
     req.on('end', () => {
-      const out = handle(
-        { method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), form: Object.fromEntries(new URLSearchParams(body)) },
-        { flow, now: clock(), baseUrl, audioBase: `${baseUrl}/audio`, audioExists },
-      );
+      let out;
+      try {
+        out = handle(
+          { method: req.method, path: url.pathname, query: Object.fromEntries(url.searchParams), form: Object.fromEntries(new URLSearchParams(body)) },
+          { flow, now: clock(), baseUrl, audioExists },
+        );
+      } catch {
+        out = { status: 500, headers: { 'Content-Type': 'text/plain' }, body: 'Server error\n' };
+      }
       res.writeHead(out.status, out.headers).end(out.body);
     });
   });

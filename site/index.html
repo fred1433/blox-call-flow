@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Blox call flow</title>
-<meta name="description" content="A working incoming-call flow for Blox: recorded greeting, a menu on Blox's four published capabilities, sample hours in Bahrain time, and a clear ending for every call.">
+<meta name="description" content="A sample incoming-call flow with Blox as the example: recorded greeting, a keypad menu, sample hours in Bahrain time, and a clear ending for every call.">
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -44,40 +44,41 @@ a:hover { color: var(--ink); }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
 
 /* Header */
-header { padding: 64px 0 36px; }
+header { padding: 40px 0 26px; }
 h1 {
-  margin: 0; max-width: 21ch;
-  font-size: clamp(38px, 4.6vw, 62px); line-height: 1.0; letter-spacing: -0.025em;
-  font-weight: 640; font-variation-settings: "wdth" 116;
+  margin: 0;
+  font-size: clamp(38px, 4.4vw, 62px); line-height: 1.0; letter-spacing: -0.025em;
+  font-weight: 650; font-variation-settings: "wdth" 118;
 }
-.lede { margin: 22px 0 0; max-width: 62ch; font-size: 18px; color: var(--slate); }
+.lede { margin: 14px 0 0; max-width: 64ch; font-size: 17.5px; color: var(--slate); }
 
 /* The call */
-.call { display: grid; grid-template-columns: 392px minmax(0, 1fr); gap: 56px; align-items: start; padding-bottom: 72px; }
+.call { display: grid; grid-template-columns: 372px minmax(0, 1fr); gap: 52px; align-items: start; padding-bottom: 72px; }
+
+.situations {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 14px;
+  background: #ebe6f8; border-radius: 16px; border: 1px solid var(--line);
+}
+.sit {
+  font: inherit; color: var(--ink); background: transparent; border: 0; border-radius: 12px;
+  padding: 8px 12px 9px; text-align: left; cursor: pointer; line-height: 1.2;
+}
+.sit:hover { background: rgba(255, 255, 255, .55); }
+.sit b { display: flex; align-items: center; gap: 7px; font-size: 15px; font-weight: 640; font-variation-settings: "wdth" 104; }
+.sit b::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #cdc5e3; flex: none; }
+.sit span { display: block; margin: 3px 0 0 14px; font-size: 13px; color: var(--slate); font-variant-numeric: tabular-nums; }
+.sit[aria-pressed="true"] { background: var(--white); box-shadow: 0 1px 2px rgba(16, 18, 31, .08), 0 6px 14px -8px rgba(93, 61, 200, .45); }
+.sit[aria-pressed="true"] b::before { background: var(--violet); box-shadow: 0 0 0 3px rgba(177, 138, 255, .35); }
 
 .phone {
-  background: var(--white); border-radius: var(--radius-object); padding: 20px 20px 22px;
+  background: var(--white); border-radius: var(--radius-object); padding: 18px 18px 20px;
   border: 1px solid var(--line);
   box-shadow: 0 1px 0 #fff inset, 0 40px 70px -40px rgba(82, 52, 170, .45), 0 10px 24px -16px rgba(16, 18, 31, .25);
 }
-.lines { display: grid; gap: 8px; margin-bottom: 16px; }
-.line {
-  display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 12px;
-  width: 100%; padding: 10px 14px; border-radius: 14px; cursor: pointer; text-align: left;
-  font: inherit; color: var(--ink); background: #f8f6fd; border: 1px solid var(--line);
-}
-.line:hover { border-color: var(--line-strong); }
-.line .led { width: 10px; height: 10px; border-radius: 50%; background: #d8d2e8; box-shadow: inset 0 1px 1px rgba(0,0,0,.15); }
-.line[aria-pressed="true"] { border-color: var(--lilac); background: var(--lilac-soft); }
-.line[aria-pressed="true"] .led { background: var(--lilac); box-shadow: 0 0 0 4px rgba(177, 138, 255, .25); }
-.line b { display: block; font-weight: 620; font-variation-settings: "wdth" 108; font-size: 15px; line-height: 1.2; }
-.line span { font-size: 13.5px; color: var(--slate); }
-.line .go { font-size: 13px; color: var(--violet); font-weight: 600; }
-
 .screen {
-  background: var(--lilac-soft); border-radius: 18px; padding: 14px 16px 12px; min-height: 148px;
+  background: var(--lilac-soft); border-radius: 18px; padding: 13px 16px 12px; min-height: 132px;
   border: 1px solid #ddd1ff; box-shadow: inset 0 2px 6px rgba(93, 61, 200, .10);
-  display: flex; flex-direction: column; gap: 6px;
+  display: flex; flex-direction: column; gap: 5px;
   font-variation-settings: "wdth" 88;
 }
 .screen-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--slate); }
@@ -86,15 +87,15 @@ h1 {
 .meter { height: 4px; border-radius: 4px; background: rgba(93, 61, 200, .14); overflow: hidden; margin-top: auto; }
 .meter i { display: block; height: 100%; width: 0; background: var(--violet); }
 
-.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 14px 0; }
 .key {
-  position: relative; height: 62px; border-radius: 16px; cursor: pointer;
+  position: relative; height: 56px; border-radius: 16px; cursor: pointer;
   background: #fbfaff; color: var(--ink); font: inherit;
   border: 1px solid var(--line); border-bottom: 3px solid #d8d0ec;
   display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1;
 }
 .key:active, .key.pressed { transform: translateY(2px); border-bottom-width: 1px; background: var(--lilac-soft); }
-.key .d { font-size: 25px; font-weight: 600; font-variation-settings: "wdth" 110; }
+.key .d { font-size: 24px; font-weight: 600; font-variation-settings: "wdth" 110; }
 .key .l { font-size: 9.5px; letter-spacing: .16em; color: var(--mute); margin-top: 4px; min-height: 10px; }
 .key.live .d { color: var(--violet); }
 .key.live::after { content: ""; position: absolute; top: 9px; right: 11px; width: 6px; height: 6px; border-radius: 50%; background: var(--lilac); }
@@ -108,46 +109,53 @@ h1 {
 .btn-call:hover { background: #a679fb; }
 .btn-hang { background: var(--white); color: var(--ink); border: 1px solid var(--line-strong); }
 .btn:disabled { opacity: .45; cursor: default; }
-.phone-note { margin: 14px 2px 0; font-size: 13.5px; color: var(--mute); line-height: 1.45; }
+.phone-note { margin: 12px 2px 0; font-size: 13.5px; color: var(--mute); line-height: 1.45; }
 
-/* Route column */
+/* Route column: the current step, the map, the log */
 .route { min-width: 0; }
-.outcome { min-height: 118px; padding: 4px 0 8px; }
+.outcome { min-height: 96px; padding: 2px 0 6px; }
 .outcome h2 {
-  margin: 0; font-size: clamp(26px, 3vw, 38px); line-height: 1.08; letter-spacing: -0.015em;
+  margin: 0; font-size: clamp(26px, 2.6vw, 36px); line-height: 1.08; letter-spacing: -0.015em;
   font-weight: 640; font-variation-settings: "wdth" 112;
 }
-.outcome p { margin: 10px 0 0; color: var(--slate); max-width: 56ch; }
+.outcome p { margin: 8px 0 0; color: var(--slate); max-width: 60ch; }
 .outcome[data-tone="end-good"] h2 { color: var(--violet); }
-.outcome[data-tone="end-message"] h2 { color: var(--ink); }
+.phone .outcome { min-height: 0; padding: 14px 4px 2px; }
+.phone .outcome h2 { font-size: 21px; line-height: 1.15; font-variation-settings: "wdth" 104; }
+.phone .outcome p { font-size: 14.5px; margin-top: 4px; line-height: 1.45; }
 
-.map { display: block; width: 100%; height: auto; margin: 6px 0 4px; overflow: visible; }
-.map .edge { stroke: #d3cce6; stroke-width: 1.5; stroke-dasharray: 3 5; fill: none; stroke-linecap: round; }
+.map { display: block; width: 100%; height: auto; margin: 4px 0 0; overflow: visible; }
+.map .edge { stroke: #cfc7e4; stroke-width: 1.5; stroke-dasharray: 3 5; fill: none; stroke-linecap: round; transition: opacity .3s; }
 .map .edge.ghost { stroke: transparent; }
-.mapbox { overflow-x: auto; scrollbar-width: none; }
-.mapbox::-webkit-scrollbar { display: none; }
-.map .edge.on { stroke: var(--violet); stroke-width: 2.5; stroke-dasharray: none; }
-.map .blk { transition: transform .35s cubic-bezier(.2, .8, .2, 1); }
+.map .edge.on { stroke: var(--violet); stroke-width: 3; stroke-dasharray: none; }
+.map .blk { transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .3s; }
 .map .blk .top { fill: #ffffff; } .map .blk .lf { fill: #ebe8f4; } .map .blk .rt { fill: #dedaec; }
 .map .blk polygon { stroke: #c9c2dd; stroke-width: 1; stroke-linejoin: round; }
 .map .blk.seen .top { fill: #efe8ff; } .map .blk.seen .lf { fill: #d9cbff; } .map .blk.seen .rt { fill: #c8b3ff; }
 .map .blk.seen polygon { stroke: #b49cf0; }
-.map .blk.now { transform: translateY(-7px); }
+.map .blk.now { transform: translateY(-8px); }
 .map .blk.now .top { fill: #c7a9ff; } .map .blk.now .lf { fill: #9c6ef7; } .map .blk.now .rt { fill: #7e4fe6; }
 .map .blk.now polygon { stroke: #6a43d6; }
 .map .blk.end .top { fill: #8a5cf0; } .map .blk.end .lf { fill: #6a43d6; } .map .blk.end .rt { fill: #5531b8; }
-.map .shadow { fill: rgba(93, 61, 200, .0); transition: fill .35s; }
-.map .blk.now + .shadow, .map .shadow.on { fill: rgba(93, 61, 200, .18); }
-.map text { font-family: var(--sans); font-size: 12.5px; fill: var(--slate); font-variation-settings: "wdth" 96; }
+.map .blk.end polygon { stroke: #4a2aa3; }
+.map .shadow { fill: rgba(93, 61, 200, 0); transition: fill .35s; }
+.map .shadow.on { fill: rgba(93, 61, 200, .18); }
+/* Names sit on a paper-coloured halo, so a line passing behind never strikes through them. */
+.map text {
+  font-family: var(--sans); font-size: 13px; fill: var(--slate); font-variation-settings: "wdth" 96;
+  paint-order: stroke; stroke: var(--paper); stroke-width: 5px; stroke-linejoin: round;
+  transition: fill .3s;
+}
+.map text { font-size: 13.5px; }
+.map[data-layout="narrow"] text { font-size: 12.5px; font-variation-settings: "wdth" 86; }
 .map text.seen { fill: var(--ink); font-weight: 600; }
 .map text.now { fill: var(--violet); font-weight: 700; }
+/* During and after a call, the route taken carries the weight; the rest steps back. */
+.map.live .blk:not(.seen) { opacity: .32; }
+.map.live .edge:not(.on) { opacity: .3; }
+.map.live text:not(.seen):not(.now) { fill: #a5a7ba; }
 
-.trail { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 0; margin: 14px 0 0; padding: 0; font-size: 15px; min-height: 26px; }
-.trail li { display: flex; align-items: center; font-weight: 600; font-variation-settings: "wdth" 104; }
-.trail li + li::before { content: "›"; margin: 0 10px; color: var(--lilac); font-weight: 400; font-size: 20px; line-height: 1; }
-.trail li:last-child { color: var(--violet); }
-
-.journal { list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); max-height: 300px; overflow: auto; }
+.journal { list-style: none; margin: 16px 0 0; padding: 14px 0 0; border-top: 1px solid var(--line); }
 .journal li { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 4px 0; font-size: 15px; color: var(--slate); }
 .journal li time { font-variant-numeric: tabular-nums; color: var(--mute); font-size: 13.5px; padding-top: 1px; }
 .journal li.k { color: var(--ink); font-weight: 600; }
@@ -192,21 +200,25 @@ footer p { margin: 0; max-width: 70ch; }
 footer .book { font-weight: 620; }
 
 @media (max-width: 980px) {
-  .call { grid-template-columns: minmax(0, 1fr); gap: 36px; }
-  .phone { max-width: 440px; }
+  .call { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .console { max-width: 440px; }
   .cols { grid-template-columns: minmax(0, 1fr); gap: 36px; }
 }
 @media (max-width: 520px) {
   .wrap { padding: 0 16px; }
-  header { padding: 36px 0 24px; }
-  .lede { font-size: 16.5px; }
+  header { padding: 28px 0 20px; }
+  .lede { font-size: 16px; margin-top: 10px; }
   .phone { padding: 14px 14px 16px; border-radius: 28px; }
-  .key { height: 56px; }
+  .screen { min-height: 118px; }
+  .sit { padding: 8px 8px 9px; }
+  .sit b { font-size: 14.5px; gap: 6px; }
+  .sit span { margin-left: 13px; }
+  .key { height: 52px; }
+  .keypad { gap: 8px; margin: 12px 0; }
   .call { padding-bottom: 48px; }
   .checked { padding: 48px 0 56px; }
   .journal li { font-size: 14.5px; }
   pre { font-size: 11.5px; padding: 12px; }
-  .map { width: 640px; max-width: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .map .blk, .map .shadow { transition: none; }
@@ -216,37 +228,38 @@ footer .book { font-weight: 620; }
 <body>
 <header>
   <div class="wrap">
-    <h1>Call Blox, press a key, see where the call lands.</h1>
-    <p class="lede">An incoming-call flow you can try with the sound on: a recorded greeting, a menu built on the four capabilities Blox publishes, sample office hours in Bahrain time, and a clear ending for every call. The page runs the same flow file and engine as the phone handler.</p>
+    <h1>Call Blox. Press a key.</h1>
+    <p class="lede">A sample incoming line with recorded messages, played in your browser with the sound on. The teams are examples based on the activities Blox publishes; the hours are samples in Bahrain time.</p>
   </div>
 </header>
 
 <main>
   <section class="wrap call" aria-label="Try the call">
-    <div class="phone">
-      <div class="lines" id="lines" role="group" aria-label="Sample situations"></div>
-      <div class="screen" aria-live="polite">
-        <div class="screen-top"><span id="clock">Sunday 10:00, Bahrain time</span><span id="elapsed">0:00</span></div>
-        <div class="screen-status" id="status">Ready to call</div>
-        <div class="screen-caption" id="caption">Pick a situation above, or press Call Blox. Then use the keypad or your keyboard.</div>
-        <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <div class="console">
+      <div class="situations" id="situations" role="group" aria-label="Situation to call"></div>
+      <div class="phone" id="phone">
+        <div class="screen" aria-live="polite">
+          <div class="screen-top"><span id="clock">Sunday 10:00, Bahrain time</span><span id="elapsed">0:00</span></div>
+          <div class="screen-status" id="status">Ready to call</div>
+          <div class="screen-caption" id="caption">Press Call Blox, or pick a situation above. Then use the keypad or your keyboard.</div>
+          <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+        </div>
+        <div class="keypad" id="keypad" aria-label="Keypad"></div>
+        <div class="callbar">
+          <button class="btn btn-call" id="call" type="button">Call Blox</button>
+          <button class="btn btn-hang" id="hang" type="button" disabled>Hang up</button>
+        </div>
+        <p class="phone-note">Not connected to a phone number. Placeholder recordings from a local voice, replaceable by your own. Team lines are samples.</p>
       </div>
-      <div class="keypad" id="keypad" aria-label="Keypad"></div>
-      <div class="callbar">
-        <button class="btn btn-call" id="call" type="button">Call Blox</button>
-        <button class="btn btn-hang" id="hang" type="button" disabled>Hang up</button>
-      </div>
-      <p class="phone-note">Not connected to a phone number. Placeholder recordings from a local voice, replaceable by your own. Hours and team lines are samples.</p>
     </div>
 
-    <div class="route">
-      <div class="outcome" id="outcome" data-tone="idle">
-        <h2 id="outcome-title">Every call ends somewhere you chose.</h2>
-        <p id="outcome-text">A team, reception, or a message. Wrong keys and silence get two more tries, then a fallback, so no caller is left on a loop.</p>
+    <div class="route" id="route">
+      <div class="outcome" id="outcome" data-tone="idle" aria-live="polite">
+        <h2 id="outcome-title">Loading the call flow.</h2>
+        <p id="outcome-text"></p>
       </div>
-      <div class="mapbox" id="mapbox"><svg class="map" id="map" role="img" aria-label="Call route: greeting, hours check, menu, five lines, and the possible endings"></svg></div>
-      <ol class="trail" id="trail" aria-label="Route so far"></ol>
-      <ol class="journal" id="journal" aria-live="polite"><li class="empty">The call log appears here, step by step.</li></ol>
+      <svg class="map" id="map" role="img" aria-label="Call route: greeting, hours check, menu, five sample lines, and the possible endings"></svg>
+      <ol class="journal" id="journal" aria-label="Call log"><li class="empty">The call log appears here, step by step.</li></ol>
     </div>
   </section>
 
@@ -255,9 +268,9 @@ footer .book { font-weight: 620; }
       <h2 id="checked-title">The flow, checked</h2>
       <div class="cols">
         <div class="prose">
-          <p>Everything on this page comes from one file, <strong>flow.yaml</strong>: the recordings, the menu keys, the sample hours, how many tries a caller gets, and where each transfer result goes. One engine reads it. The page plays it in your browser; a small handler turns the same steps into TwiML for a phone line.</p>
+          <p>The call logic comes from one flow file, <strong>flow.yaml</strong>: the recordings, the menu keys, the sample hours, how many tries a caller gets, and where each transfer result goes. One engine reads it. The page plays it in your browser; a small handler turns the same steps into TwiML for a phone line.</p>
           <p>The tests call that handler with synthetic requests: a key, silence after the menu, a fixed clock on either side of opening time, and each transfer result Twilio can return (completed, busy, no-answer, failed). Expected answers are written by hand, not read back from the flow file.</p>
-          <p>Going live means pointing a phone number at the handler, recording your own messages under the same file names, and replacing the sample SIP addresses with your team lines. An Arabic branch is not in this version: the free local Arabic voice I found does not state a licence, and a greeting callers hear should be checked by an Arabic speaker. Adding it is one more menu at the greeting and a second set of recordings.</p>
+          <p>Connecting a phone number and deciding where recorded messages go are the steps left; the repository README lists them.</p>
           <div class="score" id="score"><b>…</b><span>tests</span></div>
           <div class="groups" id="groups"></div>
         </div>
@@ -283,7 +296,7 @@ footer .book { font-weight: 620; }
   </div>
 </footer>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/js-yaml/4.1.0/js-yaml.min.js"></script>
+<script src="js-yaml.min.js"></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

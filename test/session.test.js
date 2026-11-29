@@ -2,7 +2,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadFlow } from '../src/load-flow.js';
-import { CallSession } from '../src/session.js';
+import { CallControl, CallSession } from '../src/session.js';
 
 const flow = loadFlow();
 const SUN_10 = new Date('2026-11-29T07:00:00Z');
@@ -99,5 +99,76 @@ describe('Page behaviour', () => {
     assert.deepEqual(timers.pending(), []);
     assert.equal(s.press('1'), false);
     assert.equal(s.hangup(), false);
+  });
+  it('Each step appears when its recording starts, not before', async () => {
+    const { s, player, log } = session();
+    player.hold = true;
+    s.start(); await flush();
+    assert.deepEqual(trail(log), ['Greeting'], 'only the greeting while it plays');
+    assert.deepEqual(player.played, ['greeting']);
+    player.stop(); await flush(); // greeting ends: hours are checked and the menu starts
+    assert.deepEqual(trail(log), ['Greeting', 'Open', 'Menu']);
+    assert.equal(player.played.at(-1), 'menu');
+  });
+  it('After hours, Closed appears with its recording and Message with the message prompt', async () => {
+    const { s, player, log } = session({ now: FRI_10 });
+    player.hold = true;
+    s.start(); await flush();
+    assert.deepEqual(trail(log), ['Greeting']);
+    player.stop(); await flush();
+    assert.deepEqual(trail(log), ['Greeting', 'Closed', 'Closed']);
+    assert.equal(player.played.at(-1), 'closed');
+    player.stop(); await flush();
+    assert.deepEqual(trail(log).at(-1), 'Message');
+    assert.equal(player.played.at(-1), 'leave_message');
+  });
+});
+
+const LINES = {
+  open: { id: 'open', now: SUN_10, dial: 'completed' },
+  closed: { id: 'closed', now: FRI_10, dial: 'completed' },
+};
+function control() {
+  let clock = 0;
+  const made = [];
+  const c = new CallControl({
+    clock: () => clock,
+    create: (line) => {
+      const player = fakePlayer();
+      const s = new CallSession({ flow, player, timers: fakeTimers(), now: () => line.now, dialStatus: () => line.dial });
+      made.push({ line, s, player });
+      return s;
+    },
+  });
+  return { c, made, tick: (ms) => { clock += ms; } };
+}
+
+describe('Switching situations', () => {
+  it('A second click on the same situation within 800 ms is ignored', async () => {
+    const { c, made, tick } = control();
+    assert.equal(c.choose(LINES.open), 'started');
+    tick(300);
+    assert.equal(c.choose(LINES.open), 'ignored');
+    await flush();
+    assert.equal(made.length, 1);
+    assert.equal(made[0].s.state, 'live');
+  });
+  it('Another situation within 800 ms hangs up and calls again with that situation', async () => {
+    const { c, made, tick } = control();
+    c.choose(LINES.open);
+    tick(100);
+    assert.equal(c.choose(LINES.closed), 'restarted');
+    await flush();
+    assert.equal(made[0].s.state, 'ended', 'the first call is hung up');
+    assert.equal(c.line.id, 'closed');
+    assert.equal(c.session, made[1].s);
+    assert.deepEqual(made[1].player.played, ['greeting', 'closed', 'leave_message', '_tone']);
+  });
+  it('The same situation after 800 ms restarts the call', () => {
+    const { c, made, tick } = control();
+    c.choose(LINES.open);
+    tick(900);
+    assert.equal(c.choose(LINES.open), 'restarted');
+    assert.equal(made.length, 2);
   });
 });

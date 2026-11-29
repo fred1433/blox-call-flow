@@ -1,8 +1,8 @@
 {
- "ran": "2026-11-29T13:08:40.172Z",
+ "ran": "2026-11-29T13:56:41.347Z",
  "node": "v26.8.2",
- "total": 56,
- "passed": 56,
+ "total": 74,
+ "passed": 74,
  "failed": 0,
  "groups": [
   {
@@ -58,7 +58,7 @@
      "ok": true
     },
     {
-     "name": "A third failed try passes the caller to reception",
+     "name": "A third failed try passes the caller to reception, announced once",
      "ok": true
     },
     {
@@ -75,6 +75,10 @@
     },
     {
      "name": "An unknown step in a webhook restarts the call cleanly",
+     "ok": true
+    },
+    {
+     "name": "Step names every object inherits (__proto__, constructor, toString) also restart the call",
      "ok": true
     }
    ]
@@ -95,7 +99,7 @@
      "ok": true
     },
     {
-     "name": "A caller hanging up during the transfer ends the call",
+     "name": "A transfer canceled through the API before it was answered ends the call",
      "ok": true
     },
     {
@@ -165,6 +169,34 @@
      "ok": true
     },
     {
+     "name": "A loop with no caller step is reported before the line runs",
+     "ok": true
+    },
+    {
+     "name": "Missing defaults are reported",
+     "ok": true
+    },
+    {
+     "name": "A fallback for a line that is not set up must exist",
+     "ok": true
+    },
+    {
+     "name": "A line with no target and no fallback is reported",
+     "ok": true
+    },
+    {
+     "name": "A blank target is reported instead of being dialled",
+     "ok": true
+    },
+    {
+     "name": "A route to a name every object inherits is reported",
+     "ok": true
+    },
+    {
+     "name": "An empty file is reported, not thrown",
+     "ok": true
+    },
+    {
      "name": "Every transfer target is a placeholder, never a phone number",
      "ok": true
     },
@@ -207,6 +239,31 @@
     },
     {
      "name": "Hanging up stops the timers and ignores later keys",
+     "ok": true
+    },
+    {
+     "name": "Each step appears when its recording starts, not before",
+     "ok": true
+    },
+    {
+     "name": "After hours, Closed appears with its recording and Message with the message prompt",
+     "ok": true
+    }
+   ]
+  },
+  {
+   "name": "Switching situations",
+   "tests": [
+    {
+     "name": "A second click on the same situation within 800 ms is ignored",
+     "ok": true
+    },
+    {
+     "name": "Another situation within 800 ms hangs up and calls again with that situation",
+     "ok": true
+    },
+    {
+     "name": "The same situation after 800 ms restarts the call",
      "ok": true
     }
    ]
@@ -255,11 +312,31 @@
      "ok": true
     },
     {
-     "name": "Unknown paths get 404 and other methods get 405",
+     "name": "Unknown paths get 404 and methods other than POST get 405",
      "ok": true
     },
     {
-     "name": "The local server answers a webhook and serves the recordings",
+     "name": "# at the menu is a wrong key on the phone, as on the page",
+     "ok": true
+    },
+    {
+     "name": "A request for a step named __proto__, constructor or toString restarts at the greeting",
+     "ok": true
+    },
+    {
+     "name": "If the engine fails on a request, the caller goes back to the greeting",
+     "ok": true
+    },
+    {
+     "name": "A base URL ending in / gives no double slash, and recordings follow it",
+     "ok": true
+    },
+    {
+     "name": "Without an audio check the handler speaks the texts instead of failing",
+     "ok": true
+    },
+    {
+     "name": "The local server answers a webhook, serves the recordings and survives a bad step name",
      "ok": true
     }
    ]

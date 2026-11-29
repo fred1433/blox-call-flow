@@ -1,6 +1,6 @@
 # Blox call flow
 
-An incoming-call flow in one YAML file: a recorded greeting, a menu built on the four capabilities listed on blox.bh, sample office hours in Bahrain time, transfers with an answer for every result, and a message step. One engine reads the file. A browser page plays it, and a small Node handler turns the same steps into TwiML for a phone line.
+An incoming-call flow in one YAML file, with Blox as the example: a recorded greeting, a menu whose destinations are examples based on the four activities listed on blox.bh, sample office hours in Bahrain time, transfers with an answer for every result, and a message step. The call logic comes from that file: one engine reads it, a browser page plays it, and a small Node handler turns the same steps into TwiML for a phone line.
 
 Live demo: https://theaipipe.com/demos/blox-call-flow/
 
@@ -13,18 +13,18 @@ Live demo: https://theaipipe.com/demos/blox-call-flow/
 | `flow.yaml` | The whole call: messages, menus, sample hours, retries, transfer targets and where each transfer result goes |
 | `src/engine.js` | Pure transition engine (no I/O, no clock): `start()`, `advance()`, `validateFlow()` |
 | `src/twiml.js` | Renders an engine step as TwiML: `<Play>`, `<Gather>`, `<Redirect>`, `<Dial>`, `<Record>`, `<Hangup>` |
-| `src/handler.js` | Maps Twilio webhook requests to engine events (`Digits`, `DialCallStatus`, `RecordingDuration`) |
+| `src/handler.js` | Maps Twilio webhook requests (POST) to engine events (`Digits`, `DialCallStatus`, `RecordingDuration`) |
 | `src/server.js` | Local HTTP server around the handler, bound to 127.0.0.1 |
-| `src/session.js` | The browser call runtime (audio, keys, timers), injected so the tests can drive it |
-| `test/` | 56 tests with hand-written expected answers |
-| `site/` | The demo page; `engine.js`, `session.js`, `twiml.js` and `flow.yaml` there are copies checked by a test |
+| `src/session.js` | The browser call runtime (audio, keys, timers) and the situation picker, injected so the tests can drive them |
+| `test/` | 74 tests with hand-written expected answers |
+| `site/` | The demo page; `engine.js`, `session.js`, `twiml.js`, `flow.yaml` and `js-yaml.min.js` there are copies checked by a test |
 | `tools/make_audio.py` | Regenerates the placeholder recordings with a local TTS |
 
 ## Run it
 
 ```sh
 npm install
-npm test          # 56 tests
+npm test          # 74 tests (Node 20 or later)
 npm start         # TwiML handler on http://127.0.0.1:3000
 ```
 
@@ -37,18 +37,20 @@ curl -X POST "http://127.0.0.1:3000/voice/step?node=main_menu&attempt=1&ev=timeo
 curl -X POST "http://127.0.0.1:3000/voice/step?node=chain&attempt=1&ev=dial" -d DialCallStatus=no-answer
 ```
 
-`npm run build` copies the engine and flow file into `site/` and writes `site/test-results.json`, which the page shows.
+Other methods than POST get `405`. `npm run build` copies the engine, the flow file and js-yaml into `site/` and writes `site/test-results.json`, which the page shows.
 
 ## How a call moves
 
-Twilio keeps no state between webhooks, so each action URL carries the position: `node`, `attempt` and the event (`digit`, `timeout`, `dial`, `record`, `empty`).
+Twilio keeps no state between webhooks, so each action URL carries the position: `node`, `attempt` and the event (`digit`, `timeout`, `dial`, `record`).
 
-- A `<Gather>` that ends with no key falls through to the next verb. The handler puts a `<Redirect>` there, which the engine treats as silence.
+- A `<Gather>` that ends with no key falls through to the next verb. The handler puts a `<Redirect>` there, which the engine treats as silence. The `<Gather>` sets `finishOnKey=""`, so `#` is an ordinary key (not on the menu), as on the page.
+- After `<Record>`, Twilio always requests the action URL: `RecordingDuration` above zero ends with thanks, zero ends with "no message".
 - Wrong keys and silence count together. After three tries the menu's fallback runs (reception from the main menu, a message from the team-unavailable menu).
-- `DialCallStatus` `busy`, `no-answer` and `failed` each have a route in the file; an unknown status is handled as `failed`; `canceled` (the caller hung up) ends the call.
-- A transfer with no target does not dial: the line says so and goes to the message step.
+- `DialCallStatus` `busy`, `no-answer` and `failed` each have a route in the file; an unknown status is handled as `failed`; `canceled` (the transfer was canceled through the REST API before it was answered) ends the call.
+- A transfer with no `target:` does not dial: the line says so and goes to its `on.unconfigured` step, or `defaults.unconfigured`.
 - A missing recording is spoken with `<Say>` so the call still works.
-- An unknown `node` in a request (stale or edited URL) restarts the call at the greeting.
+- An unknown `node` in a request (stale or edited URL, including names such as `__proto__`) restarts the call at the greeting, and so does any error while handling a request.
+- `validateFlow()` refuses a file the engine could not run: unknown steps or messages, missing `defaults`, a blank `target`, a line with no target and no fallback, or steps that loop without waiting for the caller.
 
 ## Going live
 

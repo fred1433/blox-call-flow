@@ -70,9 +70,9 @@ describe('Menu and retries', () => {
     assert.deepEqual(t.plays, ['no_input']);
     assert.equal(t.wait.attempt, 2);
   });
-  it('A third failed try passes the caller to reception', () => {
+  it('A third failed try passes the caller to reception, announced once', () => {
     const t = step('main_menu', 3, key('9'));
-    assert.deepEqual(t.plays, ['invalid', 'to_reception', 'connect_reception']);
+    assert.deepEqual(t.plays, ['invalid', 'connect_reception']);
     assert.equal(t.wait.target, 'sip:reception@pbx.example.invalid');
   });
   it('Silence and invalid keys count together', () => {
@@ -81,7 +81,7 @@ describe('Menu and retries', () => {
     t = step(t.wait.node, t.wait.attempt, key('8'));
     assert.equal(t.wait.attempt, 3);
     t = step(t.wait.node, t.wait.attempt, SILENCE);
-    assert.deepEqual(t.plays, ['no_input', 'to_reception', 'connect_reception']);
+    assert.deepEqual(t.plays, ['no_input', 'connect_reception']);
     assert.equal(t.wait.node, 'reception');
   });
   it('A double key such as "12" uses only the first key', () => assert.equal(step('main_menu', 1, key('12')).wait.node, 'apps'));
@@ -90,6 +90,13 @@ describe('Menu and retries', () => {
     const t = step('not_a_step', 1, key('1'));
     assert.deepEqual(t.plays, ['greeting']);
     assert.equal(t.wait.node, 'main_menu');
+  });
+  it('Step names every object inherits (__proto__, constructor, toString) also restart the call', () => {
+    for (const node of ['__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
+      const t = step(node, 1, key('1'));
+      assert.deepEqual(t.plays, ['greeting'], node);
+      assert.equal(t.wait.node, 'main_menu', node);
+    }
   });
 });
 
@@ -112,9 +119,10 @@ describe('Transfers', () => {
     assert.equal(t.wait.node, 'team_unavailable');
     assert.equal(t.trail[0].status, 'failed');
   });
-  it('A caller hanging up during the transfer ends the call', () => {
+  it('A transfer canceled through the API before it was answered ends the call', () => {
     const t = step('apps', 1, { type: 'dial', status: 'canceled' });
-    assert.deepEqual([t.wait.type, t.wait.outcome], ['end', 'caller_left']);
+    assert.deepEqual([t.wait.type, t.wait.outcome], ['end', 'transfer_canceled']);
+    assert.equal(t.trail[0].label, 'Transfer canceled before it was answered');
   });
   it('Team unavailable: 1 leaves a message, 2 returns to the menu, 0 tries reception', () => {
     assert.equal(step('team_unavailable', 1, key('1')).wait.type, 'record');
@@ -133,7 +141,8 @@ describe('Transfers', () => {
   });
   it('A line with no target does not dial: it says so and takes a message', () => {
     const f = clone();
-    f.nodes.chain.transfer.target = '';
+    delete f.nodes.chain.transfer.target;
+    assert.deepEqual(validateFlow(f), []);
     const t = advance(f, { node: 'main_menu', attempt: 1 }, key('2'), SUN_10);
     assert.deepEqual(t.plays, ['not_configured', 'leave_message']);
     assert.equal(t.wait.type, 'record');
@@ -190,6 +199,47 @@ describe('Flow file', () => {
     f.nodes.greeting.next = 'greeting';
     assert.throws(() => start(f, SUN_10), FlowError);
   });
+  it('A loop with no caller step is reported before the line runs', () => {
+    const f = clone();
+    f.nodes.greeting.next = 'greeting';
+    assert.ok(validateFlow(f).includes('steps greeting -> greeting loop without waiting for the caller'));
+    const g = clone();
+    g.nodes.after_hours.next = 'hours_check';
+    assert.ok(validateFlow(g).includes('steps hours_check -> after_hours -> hours_check loop without waiting for the caller'));
+  });
+  it('Missing defaults are reported', () => {
+    const f = clone();
+    delete f.defaults;
+    const errors = validateFlow(f);
+    for (const k of ['gather_timeout_seconds', 'max_attempts', 'dial_timeout_seconds', 'record_max_seconds']) {
+      assert.ok(errors.includes(`defaults.${k} must be a positive number`), k);
+    }
+  });
+  it('A fallback for a line that is not set up must exist', () => {
+    const f = clone();
+    f.nodes.apps.transfer.on.unconfigured = 'voicemail';
+    assert.ok(validateFlow(f).includes('apps points to unknown node "voicemail"'));
+  });
+  it('A line with no target and no fallback is reported', () => {
+    const f = clone();
+    delete f.nodes.video.transfer.target;
+    delete f.defaults.unconfigured;
+    assert.ok(validateFlow(f).includes('node "video" has no target and no fallback (on.unconfigured or defaults.unconfigured)'));
+  });
+  it('A blank target is reported instead of being dialled', () => {
+    const f = clone();
+    f.nodes.video.transfer.target = '   ';
+    assert.ok(validateFlow(f).includes('node "video" has a blank target: remove the line to mark it not set up'));
+  });
+  it('A route to a name every object inherits is reported', () => {
+    const f = clone();
+    f.nodes.main_menu.menu.options['5'] = 'constructor';
+    assert.ok(validateFlow(f).includes('main_menu points to unknown node "constructor"'));
+  });
+  it('An empty file is reported, not thrown', () => {
+    assert.ok(validateFlow(null).length > 0);
+    assert.ok(validateFlow(undefined).length > 0);
+  });
   it('Every transfer target is a placeholder, never a phone number', () => {
     const targets = Object.values(flow.nodes).filter((n) => n.transfer).map((n) => n.transfer.target);
     assert.equal(targets.length, 5);
@@ -199,7 +249,7 @@ describe('Flow file', () => {
     for (const m of Object.values(flow.messages)) assert.ok(existsSync(`${ROOT}site/audio/${m.file}`), m.file);
   });
   it('The page runs the same engine, runtime and flow file', () => {
-    for (const [src, copy] of [['flow.yaml', 'site/flow.yaml'], ['src/engine.js', 'site/engine.js'], ['src/session.js', 'site/session.js'], ['src/twiml.js', 'site/twiml.js']]) {
+    for (const [src, copy] of [['flow.yaml', 'site/flow.yaml'], ['src/engine.js', 'site/engine.js'], ['src/session.js', 'site/session.js'], ['src/twiml.js', 'site/twiml.js'], ['node_modules/js-yaml/dist/js-yaml.min.js', 'site/js-yaml.min.js']]) {
       assert.equal(readFileSync(ROOT + copy, 'utf8'), readFileSync(ROOT + src, 'utf8'), `${copy} is out of date: run npm run build`);
     }
   });
