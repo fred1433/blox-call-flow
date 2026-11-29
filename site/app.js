@@ -121,7 +121,7 @@ const pts = (a) => a.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' '
 
 function drawMap() {
   const svg = $('map');
-  svg.setAttribute('viewBox', '0 0 640 322');
+  svg.setAttribute('viewBox', '0 0 640 326');
   const edges = el('g', {}, svg);
   for (const [a, b, ghost] of EDGES) {
     const p = P(BLOCKS[a]), q = P(BLOCKS[b]);
@@ -137,7 +137,7 @@ function drawMap() {
     el('polygon', { class: 'rt', points: pts([[x, y - H + k], [x + S, y - H], [x + S, y], [x, y + k]]) }, g);
     el('polygon', { class: 'top', points: pts([[x, y - H - k], [x + S, y - H], [x, y - H + k], [x - S, y - H]]) }, g);
     const t = el('text', b.below
-      ? { x, y: y + k + 17, 'text-anchor': 'middle', 'data-label': id }
+      ? { x, y: y + k + 22, 'text-anchor': 'middle', 'data-label': id }
       : { x: x + S + 7, y: y - 2, 'data-label': id }, svg);
     t.textContent = b.label;
   }
