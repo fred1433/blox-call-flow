@@ -36,8 +36,10 @@ export function renderTwiml(flow, turn, opts) {
   } else if (w.type === 'dial') {
     out.push(`<Dial timeout="${w.timeout}" action="${url('dial')}" method="POST">${dialTarget(w.target)}</Dial>`);
   } else if (w.type === 'record') {
-    // Twilio always requests the action URL after <Record>, so nothing follows it here.
+    // Twilio documents the action URL as always requested after <Record>. The Redirect is a guard in
+    // case a call ever falls through: it arrives without RecordingDuration and ends on the no-message path.
     out.push(`<Record action="${url('record')}" method="POST" maxLength="${w.maxSeconds}" finishOnKey="${esc(w.finishOnKey)}" playBeep="true" timeout="5"/>`);
+    out.push(`<Redirect method="POST">${url('record')}</Redirect>`);
   } else {
     out.push('<Hangup/>');
   }

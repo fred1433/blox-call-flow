@@ -269,7 +269,7 @@ footer .book { font-weight: 620; }
       <div class="cols">
         <div class="prose">
           <p>The call logic comes from one flow file, <strong>flow.yaml</strong>: the recordings, the menu keys, the sample hours, how many tries a caller gets, and where each transfer result goes. One engine reads it. The page plays it in your browser; a small handler turns the same steps into TwiML for a phone line.</p>
-          <p>The tests call that handler with synthetic requests: a key, silence after the menu, a fixed clock on either side of opening time, and each transfer result Twilio can return (completed, busy, no-answer, failed). Expected answers are written by hand, not read back from the flow file.</p>
+          <p>The tests call that handler with synthetic requests: a key, silence after the menu, a fixed clock on either side of opening time, and each transfer result Twilio can return (completed, busy, no-answer, failed, canceled). Expected answers are written by hand, not read back from the flow file.</p>
           <p>Connecting a phone number and deciding where recorded messages go are the steps left; the repository README lists them.</p>
           <div class="score" id="score"><b>…</b><span>tests</span></div>
           <div class="groups" id="groups"></div>

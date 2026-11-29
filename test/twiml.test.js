@@ -49,12 +49,14 @@ describe('TwiML handler', () => {
   it('Friday 10:00: closed message, then a recording step that ends on #', () => {
     const r = call('/voice', {}, {}, { now: FRI_10 });
     assert.equal(r.body, doc('<Play>/audio/greeting.mp3</Play><Play>/audio/closed.mp3</Play><Play>/audio/leave_message.mp3</Play>'
-      + '<Record action="/voice/step?node=take_message&amp;attempt=1&amp;ev=record" method="POST" maxLength="120" finishOnKey="#" playBeep="true" timeout="5"/>'));
+      + '<Record action="/voice/step?node=take_message&amp;attempt=1&amp;ev=record" method="POST" maxLength="120" finishOnKey="#" playBeep="true" timeout="5"/>'
+      + '<Redirect method="POST">/voice/step?node=take_message&amp;attempt=1&amp;ev=record</Redirect>'));
   });
   it('A recording with audio ends with thanks; an empty one says no message arrived', () => {
     const q = { node: 'take_message', attempt: '1', ev: 'record' };
     assert.equal(call('/voice/step', q, { RecordingDuration: '7' }).body, doc('<Play>/audio/message_thanks.mp3</Play><Hangup/>'));
     assert.equal(call('/voice/step', q, { RecordingDuration: '0' }).body, doc('<Play>/audio/no_message.mp3</Play><Hangup/>'));
+    assert.equal(call('/voice/step', q, {}).body, doc('<Play>/audio/no_message.mp3</Play><Hangup/>'));
   });
   it('A missing recording is spoken with <Say> so the call still works', () => {
     const r = call('/voice', {}, {}, { audioExists: (f) => f !== 'menu.mp3' });
